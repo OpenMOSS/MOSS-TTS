@@ -16,7 +16,6 @@
 import os
 from typing import Any, Dict, List, Optional, Tuple, Type, Union, Literal, Final, cast
 from dataclasses import dataclass
-from pathlib import Path
 import re
 import torchaudio
 
@@ -36,6 +35,7 @@ from transformers import (
 )
 
 from .configuration_moss_tts import MossTTSDelayConfig
+from .model_paths import resolve_pretrained_model_ref
 from .tts_robust_normalizer_single_script import normalize_tts_text
 
 
@@ -217,18 +217,20 @@ class MossTTSDelayProcessor(ProcessorMixin):
         if audio_tokenizer_name_or_path is None:
             audio_tokenizer_name_or_path = "OpenMOSS-Team/MOSS-Audio-Tokenizer"
 
-        pretrained_model_name_or_path = Path(pretrained_model_name_or_path)
+        pretrained_model_ref = resolve_pretrained_model_ref(
+            pretrained_model_name_or_path
+        )
         model_config = cast(
             MossTTSDelayConfig,
             AutoConfig.from_pretrained(
-                pretrained_model_name_or_path,
+                pretrained_model_ref,
                 *args,
                 trust_remote_code=trust_remote_code,
                 **kwargs,
             ),
         )
         tokenizer = AutoTokenizer.from_pretrained(
-            pretrained_model_name_or_path,
+            pretrained_model_ref,
             *args,
             trust_remote_code=trust_remote_code,
             **kwargs,
